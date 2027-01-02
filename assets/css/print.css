@@ -1,0 +1,251 @@
+@charset "utf-8";
+/* ==========================================================================
+   Résumé — screen layout, then a print stylesheet that produces a clean
+   single-page A4 PDF straight from the browser. No separate PDF to keep in sync.
+   ========================================================================== */
+
+.cv { padding-block: 6rem var(--s-6); }
+.cv__wrap { max-width: 860px; margin-inline: auto; padding-inline: var(--gutter); }
+
+.cv__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+  margin-bottom: var(--s-5);
+}
+.cv__note {
+  font-family: var(--font-mono);
+  font-size: var(--t--2);
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+
+.cv__sheet {
+  padding: var(--s-6) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+/* header */
+.cv__head {
+  display: grid;
+  gap: var(--s-2);
+  padding-bottom: var(--s-3);
+  border-bottom: 2px solid var(--ink);
+}
+.cv__head h1 {
+  font-size: var(--t-3);
+  letter-spacing: -0.035em;
+}
+.cv__role {
+  font-family: var(--font-mono);
+  font-size: var(--t--1);
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+.cv__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1.1em;
+  font-family: var(--font-mono);
+  font-size: var(--t--2);
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+}
+.cv__contact a { color: var(--accent); border-bottom: 1px solid currentColor; display: inline-flex; align-items: center; min-height: 24px; }
+.cv__sep { color: var(--ink-3); }
+.cv__contact a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* sections */
+.cv h2 {
+  font-family: var(--font-mono);
+  font-size: var(--t--2);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-top: var(--s-5);
+  margin-bottom: var(--s-3);
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid var(--line-strong);
+}
+.cv__lede {
+  margin-top: var(--s-3);
+  font-size: var(--t-0);
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 70ch;
+}
+.cv__lede strong { color: var(--ink); font-weight: 500; }
+
+.job { margin-bottom: var(--s-4); break-inside: avoid; }
+.job:last-child { margin-bottom: 0; }
+.job__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 0.8em;
+  align-items: baseline;
+  margin-bottom: 0.3em;
+}
+.job__what { font-size: var(--t-0); font-weight: 500; letter-spacing: -0.015em; }
+.job__org { font-size: var(--t-0); color: var(--ink-2); }
+.job__when {
+  margin-inline-start: auto;
+  font-family: var(--font-mono);
+  font-size: var(--t--2);
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.job__sub {
+  font-family: var(--font-mono);
+  font-size: var(--t--2);
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  margin-bottom: 0.45em;
+}
+.job ul { display: grid; gap: 0.34em; }
+/* No position:relative here, and no absolutely-positioned marker. Positioned
+   elements paint after normal flow, and Chrome writes PDF text in paint order,
+   which pushed every bullet to the end of the file and detached it from its
+   job. A two-column grid gives the same hanging indent with no positioning, so
+   an ATS reads the résumé in the order a human does. */
+.job li {
+  /* Hanging indent via text-indent, with a static inline marker. Not a grid:
+     grid turns every inline child of the <li>, including each <b>, into its own
+     grid item, which explodes one bullet into many rows. And not an absolutely
+     positioned marker either: positioned elements paint after normal flow, and
+     Chrome writes PDF text in paint order, which detaches every bullet from its
+     job when an ATS reads the file. */
+  padding-left: 0.95em;
+  text-indent: -0.95em;
+  font-size: var(--t--1);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.job li::before {
+  /* A plain space, not \00a0: the non-breaking space was surviving into the PDF
+     text layer in front of all 18 bullets, where a parser can glue it to the
+     first word ("\u2013\u00a0Shipped"). */
+  content: '\2013\0020';
+  color: var(--ink-3);
+}
+.job li b, .job li strong { color: var(--ink); font-weight: 500; }
+
+.cv__rows { display: grid; gap: 0.55em; }
+.cv__row {
+  display: grid;
+  gap: 0.15em 0.9em;
+  font-size: var(--t--1);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+@media (min-width: 620px) {
+  .cv__row { grid-template-columns: 11rem 1fr; align-items: baseline; }
+}
+.cv__row b { color: var(--ink); font-weight: 500; }
+.cv__row .k {
+  font-family: var(--font-mono);
+  font-size: var(--t--2);
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+}
+
+.cv__compact { display: grid; gap: 0.4em; }
+.cv__compact p {
+  font-size: var(--t--1);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.cv__compact b { color: var(--ink); font-weight: 500; }
+
+/* ------------------------------------------------------------------ print */
+@media print {
+  @page { size: A4; margin: 6.5mm 9mm; }
+
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 8.3pt;
+    line-height: 1.24;
+  }
+  .hdr, .pal, .skip, .cv__actions, .ftr, canvas, #viz { display: none !important; }
+
+  .cv { padding: 0 !important; }
+  .cv__wrap { max-width: none; padding: 0 !important; }
+  .cv__sheet {
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    border-radius: 0 !important;
+    /* Scales the whole sheet down a hair so it lands on exactly one page.
+       Cheaper than deleting another two lines of real content, and it keeps
+       every proportion in the document intact. Tuned by measuring ink coverage
+       on the rendered page: 0.94 fills 96.3% of the sheet and still
+       paginates to one page; 0.955 tips the last role onto a second. */
+    zoom: 0.94;
+  }
+
+  .cv__head { border-bottom: 1pt solid #000 !important; padding-bottom: 3pt; gap: 1pt; }
+  .cv__head h1 { font-size: 16pt !important; color: #000 !important; }
+  .cv__role { color: #000 !important; font-size: 7.6pt !important; }
+  .cv__contact { color: #000 !important; font-size: 6.9pt !important; }
+  .cv__contact {
+    gap: 1pt 0 !important;
+    align-items: baseline;
+    /* one deliberate row rather than an accidental wrap */
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  /* A résumé PDF gets clicked, so the
+     links should look like links. Colour only; no underline, because the whole
+     row is links and underlining all of it turns into noise. Text colour has no
+     effect on ATS extraction. */
+  .cv__contact a { color: #0b4f9e !important; border: 0 !important; font-size: 6.9pt !important; }
+  /* The separators are " &middot; " with ordinary spaces kept by white-space: pre.
+     &nbsp; leaked into the PDF text as U+00A0, and padding alone extracted as
+     nothing ("24502·email"), so parsers glued the phone to the email. Plain
+     spaces extract as real word breaks. */
+  .cv__sep { color: #9a9a9a !important; font-size: 6.9pt !important; padding: 0 !important; white-space: pre !important; }
+  /* Keeps hyphenated compounds off line ends: the extractor was emitting
+     "HMAC-\nsigned" as a fractured token. */
+  .nb { white-space: nowrap; }
+
+  .cv h2 {
+    font-size: 7.6pt !important;
+    color: #000 !important;
+    margin-top: 4pt !important;
+    margin-bottom: 2pt !important;
+    padding-bottom: 1.5pt;
+    border-bottom: 0.6pt solid #000 !important;
+    break-after: avoid;
+  }
+  .cv__lede { font-size: 8.4pt !important; color: #000 !important; margin-top: 3pt; max-width: none; }
+  .cv__lede strong, .job li b, .job li strong, .cv__row b, .cv__compact b { color: #000 !important; }
+
+  .job { margin-bottom: 3pt !important; }
+  .job__top { gap: 1pt 6pt !important; margin-bottom: 1pt !important; }
+  .job__what, .job__org { font-size: 8.8pt !important; color: #000 !important; }
+  .job__when, .job__sub { font-size: 7.4pt !important; color: #333 !important; }
+  .job__sub { margin-bottom: 2pt !important; }
+  .job ul { gap: 1pt !important; }
+  .job li, .cv__row, .cv__compact p { font-size: 8.1pt !important; color: #000 !important; }
+  .job li { padding-left: 7pt !important; text-indent: -7pt !important; }
+  .job li::before { color: #000 !important; }
+  .cv__rows { gap: 1.6pt !important; }
+  /* 74pt fitted "Systems & data"; spelling the ampersand out for the parser
+     made the longest label wider than its column, so it collided with the
+     values. Sized to the longest label, "Cloud and security:". */
+  .cv__row { grid-template-columns: 90pt 1fr !important; gap: 0 7pt !important; }
+  .cv__row .k { white-space: nowrap; }
+  .cv__row .k { font-size: 7.4pt !important; color: #333 !important; }
+  .cv__compact { gap: 2pt !important; }
+
+  a:not(.cv__contact a) { color: #000 !important; }
+  a { text-decoration: none !important; border: 0 !important; }
+
+  h1, h2, h3 { break-after: avoid; }
+  .job, .cv__row { break-inside: avoid; }
+}
